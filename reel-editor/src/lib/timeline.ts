@@ -26,7 +26,8 @@ export const totalFrames = (p: Project) => {
     (acc, t) => Math.max(acc, Math.round((t.startSec + t.durationSec) * FPS)),
     0,
   );
-  return Math.max(FPS, mainEnd, brollEnd, textEnd);
+  const ctaPad = p.style.ctaAfter && p.style.ctaText ? Math.round(p.style.ctaSeconds * FPS) : 0;
+  return Math.max(FPS, mainEnd + ctaPad, brollEnd, textEnd);
 };
 
 export const mediaById = (p: Project, id: string): MediaItem | undefined =>

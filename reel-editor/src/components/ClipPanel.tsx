@@ -36,6 +36,11 @@ export const ClipPanel: React.FC<Props> = ({ project, update, selection }) => {
             <option value="cover">Fill frame (crop)</option>
           </select>
         </Field>
+        {clip.fit === "cover" ? (
+          <Field label="Keep which part (left to right)" hint="Slide to keep the speaker in frame.">
+            <Num value={clip.focusX ?? 50} min={0} max={100} slider onChange={(focusX) => set({ focusX })} />
+          </Field>
+        ) : null}
         <Field label="Zoom (punch-in)">
           <Num value={clip.zoom} min={1} max={3} step={0.05} slider onChange={(zoom) => set({ zoom })} />
         </Field>

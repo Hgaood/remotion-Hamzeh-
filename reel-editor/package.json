@@ -24,6 +24,9 @@
     "remotion": "4.0.549"
   },
   "devDependencies": {
+    "@remotion/bundler": "^4.0.549",
+    "@remotion/install-whisper-cpp": "^4.0.549",
+    "@remotion/renderer": "^4.0.549",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",

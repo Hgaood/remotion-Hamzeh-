@@ -29,6 +29,8 @@ export type MainClip = {
   zoom: number;
   // How a landscape clip fills the vertical frame
   fit: Fit;
+  // With "cover": which part of a wide picture to keep, 0 = left edge, 100 = right edge
+  focusX: number;
 };
 
 // cover: crop to fill the frame. blur: whole picture in the middle, blurred copy behind it.
@@ -69,6 +71,8 @@ export type Style = {
   hookSeconds: number;
   ctaText: string;
   ctaSeconds: number;
+  // Show the end card after the video instead of over its last seconds
+  ctaAfter: boolean;
   showCaptions: boolean;
   captionChunkMs: number;
   captionFontSize: number;
@@ -105,10 +109,11 @@ export const defaultStyle: Style = {
   hookSeconds: 2.5,
   ctaText: "Follow for more",
   ctaSeconds: 2.5,
+  ctaAfter: true,
   showCaptions: true,
   captionChunkMs: 1400,
   captionFontSize: 70,
-  captionYPercent: 78,
+  captionYPercent: 72,
   captionColor: "#FFFFFF",
   captionHighlightColor: "#FFD400",
   captionStrokeColor: "#000000",
@@ -131,7 +136,7 @@ export const presets: Preset[] = [
       captionWordHighlight: false,
       captionChunkMs: 2200,
       captionFontSize: 62,
-      captionYPercent: 78,
+      captionYPercent: 72,
       showProgressBar: false,
     },
   },

@@ -1,6 +1,6 @@
 import { Audio, Video } from "@remotion/media";
 import React, { useEffect, useMemo, useState } from "react";
-import { AbsoluteFill, Img, Sequence, useDelayRender, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, Sequence, useDelayRender, useVideoConfig } from "remotion";
 import { mainLayout, mediaById, timelineCaptions } from "../lib/timeline";
 import type { Fit, MediaItem, Project } from "../types";
 import { Captions } from "./Captions";
@@ -14,9 +14,13 @@ const Visual: React.FC<{
   volume: number;
   zoom: number;
   fit: Fit;
+  focusX: number;
   background: string;
-}> = ({ media, trimStartSec, muted, volume, zoom, fit, background }) => {
-  const { fps } = useVideoConfig();
+}> = ({ media, trimStartSec, muted, volume, zoom, fit, focusX, background }) => {
+  const { fps, width, height, durationInFrames: clipFrames } = useVideoConfig();
+  // Short fade at each cut so the audio doesn't click
+  const fadeVolume = (f: number) =>
+    volume * interpolate(f, [0, 3, clipFrames - 3, clipFrames], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const trimBefore = Math.round(trimStartSec * fps);
   const zoomTransform = zoom !== 1 ? `scale(${zoom})` : undefined;
 
@@ -28,14 +32,27 @@ const Visual: React.FC<{
         src={media.src}
         trimBefore={trimBefore}
         muted={layerMuted}
-        volume={layerMuted ? 0 : volume}
+        volume={layerMuted ? 0 : clipFrames > 8 ? fadeVolume : volume}
         objectFit={objectFit}
         style={{ width: "100%", height: "100%", ...extra }}
       />
     );
 
   if (fit === "cover") {
-    return <AbsoluteFill>{layer("cover", { transform: zoomTransform }, muted)}</AbsoluteFill>;
+    const aspect = media.width && media.height ? media.width / media.height : width / height;
+    if (aspect <= width / height) {
+      return <AbsoluteFill>{layer("cover", { transform: zoomTransform }, muted)}</AbsoluteFill>;
+    }
+    // Wider than the frame: lay the picture out full height and slide it to keep the chosen part
+    const scaledWidth = height * aspect;
+    const left = -(scaledWidth - width) * (focusX / 100);
+    return (
+      <AbsoluteFill style={{ overflow: "hidden", transform: zoomTransform }}>
+        <div style={{ position: "absolute", top: 0, left, width: scaledWidth, height }}>
+          {layer("cover", {}, muted)}
+        </div>
+      </AbsoluteFill>
+    );
   }
 
   return (
@@ -79,6 +96,7 @@ export const Reel: React.FC<{ project: Project }> = ({ project }) => {
               volume={project.mainVolume}
               zoom={clip.zoom}
               fit={clip.fit}
+              focusX={clip.focusX ?? 50}
               background={style.backgroundColor}
             />
           </Sequence>
@@ -102,6 +120,7 @@ export const Reel: React.FC<{ project: Project }> = ({ project }) => {
               volume={0}
               zoom={1}
               fit="cover"
+              focusX={50}
               background={style.backgroundColor}
             />
           </Sequence>
@@ -139,7 +158,7 @@ export const Reel: React.FC<{ project: Project }> = ({ project }) => {
 
       {ctaFrames > 0 && style.ctaText ? (
         <Sequence from={durationInFrames - ctaFrames} name="End card">
-          <EndCard text={style.ctaText} accent={style.accentColor} />
+          <EndCard text={style.ctaText} accent={style.accentColor} standalone={style.ctaAfter} />
         </Sequence>
       ) : null}
 

@@ -35,7 +35,7 @@ export const Hook: React.FC<{ text: string; accent: string }> = ({ text, accent 
   );
 };
 
-export const EndCard: React.FC<{ text: string; accent: string }> = ({ text, accent }) => {
+export const EndCard: React.FC<{ text: string; accent: string; standalone: boolean }> = ({ text, accent, standalone }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame, fps, config: { damping: 200 } });
@@ -44,7 +44,9 @@ export const EndCard: React.FC<{ text: string; accent: string }> = ({ text, acce
       style={{
         justifyContent: "center",
         alignItems: "center",
-        backgroundColor: `rgba(0,0,0,${interpolate(enter, [0, 1], [0, 0.6])})`,
+        background: standalone
+          ? "radial-gradient(circle at 50% 42%, #222a3a 0%, #07080b 70%)"
+          : `rgba(0,0,0,${interpolate(enter, [0, 1], [0, 0.6])})`,
       }}
     >
       <div
@@ -110,7 +112,7 @@ export const Headline: React.FC<{ text: string; accent: string }> = ({ text, acc
   const { fps } = useVideoConfig();
   const enter = spring({ frame, fps, config: { damping: 200 }, durationInFrames: 12 });
   return (
-    <AbsoluteFill style={{ alignItems: "center", paddingTop: 120 }}>
+    <AbsoluteFill style={{ alignItems: "center", paddingTop: 210 }}>
       <div
         dir="auto"
         style={{

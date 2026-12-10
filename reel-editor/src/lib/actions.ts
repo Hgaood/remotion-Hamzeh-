@@ -16,6 +16,7 @@ export const addToMain = (p: Project, mediaId: string): Project => {
     trimEndSec: media.kind === "image" ? IMAGE_SECONDS : media.durationSec,
     zoom: 1,
     fit: landscape ? "blur" : "cover",
+    focusX: 50,
   };
   return { ...p, main: [...p.main, clip] };
 };

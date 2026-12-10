@@ -2,9 +2,15 @@ export const BoldFont = "TheBoldFont";
 
 let loading: Promise<void> | null = null;
 
+let fontUrl = "/theboldfont.ttf";
+// The command-line renderer serves files from another place
+export const setBoldFontUrl = (url: string) => {
+  fontUrl = url;
+};
+
 export const loadBoldFont = () => {
   if (!loading) {
-    const font = new FontFace(BoldFont, `url('/theboldfont.ttf') format('truetype')`);
+    const font = new FontFace(BoldFont, `url('${fontUrl}') format('truetype')`);
     loading = font.load().then((f) => {
       document.fonts.add(f);
     });

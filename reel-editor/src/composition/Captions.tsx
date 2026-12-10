@@ -86,7 +86,9 @@ export const Captions: React.FC<{ captions: Caption[]; style: Style }> = ({ capt
       {pages.map((page, index) => {
         const next = pages[index + 1] ?? null;
         const startFrame = Math.round((page.startMs / 1000) * fps);
-        const endMs = Math.min(next ? next.startMs : Infinity, page.startMs + page.durationMs);
+        // Don't leave a caption hanging through a pause
+        const lastWordEnd = page.tokens.length ? page.tokens[page.tokens.length - 1].toMs + 400 : Infinity;
+        const endMs = Math.min(next ? next.startMs : Infinity, page.startMs + page.durationMs, lastWordEnd);
         const endFrame = Math.round((endMs / 1000) * fps);
         if (endFrame - startFrame <= 0) return null;
         return (
